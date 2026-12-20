@@ -22,7 +22,7 @@ type SignupRequest struct {
 }
 
 type SignupResponse struct {
-	ID int64 `json:"id"`
+	ID       int64  `json:"id"`
 	Username string `json:"username"`
 }
 
@@ -48,7 +48,7 @@ func signupHandler(db *pgxpool.Pool) http.HandlerFunc {
 			http.Error(w, "Expected one JSON Object", http.StatusBadRequest)
 			return
 		}
-		
+
 		req.Username = strings.TrimSpace(req.Username)
 		if !usernamePattern.MatchString(req.Username) {
 			http.Error(w, "Username must be 3-30 letters, numbers or underscores", http.StatusBadRequest)
@@ -67,7 +67,7 @@ func signupHandler(db *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 
-		ctx, cancel := context.WithTimeout(r.Context(), 5 * time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
 
 		var user SignupResponse
@@ -89,7 +89,7 @@ func signupHandler(db *pgxpool.Pool) http.HandlerFunc {
 				return
 			}
 
-			log.Printf("Failed to create user: %w", err)
+			log.Printf("Failed to create user: %v", err)
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 			return
 		}
