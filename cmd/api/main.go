@@ -37,6 +37,8 @@ func main() {
 		fmt.Fprint(w, `{"status": "ok"}`)
 	})
 
+	mux.HandleFunc("POST /api/v1/auth/signup", signupHandler(db))
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
