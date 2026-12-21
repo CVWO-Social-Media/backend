@@ -15,10 +15,10 @@ func hashPassword(password string) (string, error) {
 	}
 
 	const (
-		timeCost = 2
-		memory = 19 + 1024
+		timeCost    = 2
+		memory      = 19 + 1024
 		parallelism = 1
-		keyLength = 32
+		keyLength   = 32
 	)
 
 	hash := argon2.IDKey(

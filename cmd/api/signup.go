@@ -51,7 +51,7 @@ func signupHandler(db *pgxpool.Pool) http.HandlerFunc {
 
 		req.Username = strings.TrimSpace(req.Username)
 		if !usernamePattern.MatchString(req.Username) {
-			http.Error(w, "Username must be 3-30 letters, numbers or underscores", http.StatusBadRequest)
+			http.Error(w, "Username must be 3-30 lowercase letters, numbers or underscores", http.StatusBadRequest)
 			return
 		}
 

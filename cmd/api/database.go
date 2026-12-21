@@ -28,7 +28,7 @@ func connectDB(ctx context.Context) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("Failed to create database pool: %w", err)
 	}
 
-	pingCtx, cancel := context.WithTimeout(ctx, 5 * time.Second)
+	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
 	if err := db.Ping(pingCtx); err != nil {

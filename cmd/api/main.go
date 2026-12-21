@@ -25,7 +25,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 2 * time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
 
 		if err := db.Ping(ctx); err != nil {
@@ -38,6 +38,7 @@ func main() {
 	})
 
 	mux.HandleFunc("POST /api/v1/auth/signup", signupHandler(db))
+	mux.HandleFunc("POST /api/v1/auth/signin", signInHandler(db))
 
 	port := os.Getenv("PORT")
 	if port == "" {
