@@ -38,7 +38,7 @@ func main() {
 	})
 
 	mux.HandleFunc("POST /api/v1/auth/signup", signupHandler(db))
-	mux.HandleFunc("POST /api/v1/auth/signin", signInHandler(db))
+	mux.HandleFunc("POST /api/v1/auth/signin", signinHandler(db))
 
 	port := os.Getenv("PORT")
 	if port == "" {

@@ -27,7 +27,7 @@ type SignupResponse struct {
 }
 
 var usernamePattern = regexp.MustCompile(
-	`^[a-zA-Z0-9_]{3,30}$`,
+	`^[a-z0-9_]{3,30}$`,
 )
 
 func signupHandler(db *pgxpool.Pool) http.HandlerFunc {

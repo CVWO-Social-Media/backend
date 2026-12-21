@@ -1,6 +1,6 @@
 package main
 
-import {
+import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -14,10 +14,9 @@ import {
 	"strings"
 	"time"
 
-	"github.com/alexedwards/argon2id"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/pgxpool"
-}
+	"github.com/jackc/pgx/v5/pgxpool"
+)
 
 type SigninRequest struct {
 	Username string `json:"username"`
@@ -25,12 +24,12 @@ type SigninRequest struct {
 }
 
 type SigninResponse struct {
-	ID int64 `json:"id"`
+	ID       int64  `json:"id"`
 	Username string `json:"username"`
 }
 
 func signinHandler(db *pgxpool.Pool) http.HandlerFunc {
-	const sessionDuration = 7 * 24 * time.Hour;
+	const sessionDuration = 7 * 24 * time.Hour
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
@@ -62,7 +61,7 @@ func signinHandler(db *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 
-		ctx, cancel := context.WithTimeout(r.Context(), 5 * time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
 
 		var user SigninResponse
@@ -72,7 +71,74 @@ func signinHandler(db *pgxpool.Pool) http.HandlerFunc {
 			ctx,
 			`SELECT id, username, password_hash
 			FROM users
-			WHERE LOWER(username) = LOWER($1)`
+			WHERE username = $1`,
+			req.Username,
+		).Scan(&user.ID, &user.Username, &passwordHash)
+
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				http.Error(w, "Invalid username or password", http.StatusUnauthorized)
+				return
+			}
+
+			log.Printf("Failed to find user: %v", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		match, err := verifyPassword(req.Password, passwordHash)
+		if err != nil {
+			log.Printf("Password verification failed: %v", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		if !match {
+			http.Error(w, "Invalid username or password", http.StatusUnauthorized)
+			return
+		}
+
+		randomBytes := make([]byte, 32)
+
+		if _, err := rand.Read(randomBytes); err != nil {
+			log.Printf("Failed to generate session token: %v", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		token := base64.RawURLEncoding.EncodeToString(randomBytes)
+		tokenHash := sha256.Sum256([]byte(token))
+		expiresAt := time.Now().Add(sessionDuration)
+
+		_, err = db.Exec(
+			ctx,
+			`INSERT INTO sessions (user_id, token_hash, expires_at)
+			VALUES ($1, $2, $3)`,
+			user.ID,
+			tokenHash[:],
+			expiresAt,
 		)
+
+		if err != nil {
+			log.Printf("Failed to create session: %v", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		http.SetCookie(w, &http.Cookie{
+			Name:     "cvwo_session",
+			Value:    token,
+			Path:     "/",
+			HttpOnly: true,
+			Secure:   os.Getenv("APP_ENV") == "production",
+			SameSite: http.SameSiteLaxMode,
+			Expires:  expiresAt,
+			MaxAge:   int(sessionDuration.Seconds()),
+		})
+
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(user)
 	}
 }
