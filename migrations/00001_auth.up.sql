@@ -12,14 +12,14 @@ CREATE UNIQUE INDEX users_username_unique_idx
     ON users (LOWER(username));
 
 CREATE TABLE sessions (
-    token_hash CHAR(64) PRIMARY KEY,
+    token_hash BYTEA PRIMARY KEY,
     user_id BIGINT NOT NULL
         REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     expires_at TIMESTAMPTZ NOT NULL,
 
     CONSTRAINT sessions_token_hash_format
-        CHECK (token_hash ~ '^[0-9a-f]{64}$')
+        CHECK (octet_length(token_hash) = 32)
 );
 
 CREATE INDEX sessions_user_id_idx
