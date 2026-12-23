@@ -1,11 +1,11 @@
-package main
+package auth
 
 import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
-	"fmt"
 	"errors"
+	"fmt"
 	"strings"
 
 	"golang.org/x/crypto/argon2"
@@ -16,7 +16,7 @@ const (
 	memory      = 19 * 1024
 	parallelism = 1
 	keyLength   = 32
-	saltLength = 16
+	saltLength  = 16
 )
 
 func hashPassword(password string) (string, error) {

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -12,35 +11,19 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	_ = godotenv.Load()
 
 	db, err := connectDB(context.Background())
-
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer db.Close()
-
-	log.Println("Connect to PostgreSQL")
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
-		defer cancel()
-
-		if err := db.Ping(ctx); err != nil {
-			http.Error(w, "Database unavailable", http.StatusServiceUnavailable)
-			return
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"status": "ok"}`)
-	})
-
-	mux.HandleFunc("POST /api/v1/auth/sign-up", signupHandler(db))
-	mux.HandleFunc("POST /api/v1/auth/sign-in", signinHandler(db))
-	mux.HandleFunc("GET /api/v1/auth/me", meHandler(db))
-	mux.HandleFunc("POST /api/v1/auth/signout", signoutHandler(db))
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -49,10 +32,11 @@ func main() {
 
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           mux,
+		Handler:           routes(db, os.Getenv("APP_ENV") == "production"),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	log.Printf("Server running on http://localhost:%s", port)
-	log.Fatal(server.ListenAndServe())
+	log.Printf("Server listening on %s", server.Addr)
+
+	return server.ListenAndServe()
 }
