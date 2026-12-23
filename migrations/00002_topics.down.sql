@@ -1,3 +1,3 @@
-DROP TABLE topics_admins;
+DROP TABLE IF EXISTS topic_admins;
 
-DROP TABLE topics;
+DROP TABLE IF EXISTS topics;

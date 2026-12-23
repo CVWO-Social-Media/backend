@@ -6,7 +6,7 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT users_username_format
-        CHECK (username ~ '^[a-zA-Z0-9_]{3,30}$')
+        CHECK (username ~ '^[a-z0-9_]{3,30}$')
 );
 
 CREATE UNIQUE INDEX users_username_unique_idx
