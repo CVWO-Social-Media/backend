@@ -31,12 +31,12 @@ func meHandler(db *pgxpool.Pool) http.HandlerFunc {
 
 		err = db.QueryRow(
 			ctx,
-			`SELECT u.id, u.username
+			`SELECT u.id, u.username, u.is_super_admin
 			FROM sessions s
 			JOIN users u ON u.id = s.user_id
 			WHERE s.token_hash = $1 AND s.expires_at > NOW()`,
 			tokenHash[:],
-		).Scan(&user.ID, &user.Username)
+		).Scan(&user.ID, &user.Username, &user.IsSuperAdmin)
 
 		if errors.Is(err, pgx.ErrNoRows) {
 			http.Error(w, "Not authenticated", http.StatusUnauthorized)

@@ -26,6 +26,7 @@ type SigninRequest struct {
 type SigninResponse struct {
 	ID       int64  `json:"id"`
 	Username string `json:"username"`
+	IsSuperAdmin bool `json:"isSuperAdmin"`
 }
 
 func signinHandler(db *pgxpool.Pool) http.HandlerFunc {
@@ -69,11 +70,11 @@ func signinHandler(db *pgxpool.Pool) http.HandlerFunc {
 
 		err := db.QueryRow(
 			ctx,
-			`SELECT id, username, password_hash
+			`SELECT id, username, password_hash, is_super_admin
 			FROM users
 			WHERE username = $1`,
 			req.Username,
-		).Scan(&user.ID, &user.Username, &passwordHash)
+		).Scan(&user.ID, &user.Username, &passwordHash, &user.IsSuperAdmin)
 
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {

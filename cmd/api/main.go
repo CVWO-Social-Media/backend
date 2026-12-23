@@ -37,8 +37,8 @@ func main() {
 		fmt.Fprint(w, `{"status": "ok"}`)
 	})
 
-	mux.HandleFunc("POST /api/v1/auth/signup", signupHandler(db))
-	mux.HandleFunc("POST /api/v1/auth/signin", signinHandler(db))
+	mux.HandleFunc("POST /api/v1/auth/sign-up", signupHandler(db))
+	mux.HandleFunc("POST /api/v1/auth/sign-in", signinHandler(db))
 	mux.HandleFunc("GET /api/v1/auth/me", meHandler(db))
 	mux.HandleFunc("POST /api/v1/auth/signout", signoutHandler(db))
 

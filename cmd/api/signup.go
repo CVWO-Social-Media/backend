@@ -22,8 +22,9 @@ type SignupRequest struct {
 }
 
 type SignupResponse struct {
-	ID       int64  `json:"id"`
-	Username string `json:"username"`
+	ID           int64  `json:"id"`
+	Username     string `json:"username"`
+	IsSuperAdmin bool   `json:"isSuperAdmin"`
 }
 
 var usernamePattern = regexp.MustCompile(
@@ -76,10 +77,10 @@ func signupHandler(db *pgxpool.Pool) http.HandlerFunc {
 			ctx,
 			`INSERT INTO users (username, password_hash)
 			VALUES ($1, $2)
-			RETURNING id, username`,
+			RETURNING id, username, is_super_admin`,
 			req.Username,
 			passwordHash,
-		).Scan(&user.ID, &user.Username)
+		).Scan(&user.ID, &user.Username, &user.IsSuperAdmin)
 
 		if err != nil {
 			var pgErr *pgconn.PgError
