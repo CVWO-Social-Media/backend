@@ -9,21 +9,30 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"cvwo-backend/internal/auth"
+	"cvwo-backend/internal/admin"
 )
 
 func routes(db *pgxpool.Pool, secureCookies bool) http.Handler {
 	mux := http.NewServeMux()
 
-	h := auth.New(db, secureCookies)
+	authHandler := auth.New(db, secureCookies)
+	adminHandler := admin.New(db)
 
 	// Health
 	mux.HandleFunc("GET /health", healthHandler(db))
 
 	// Authentication
-	mux.HandleFunc("POST /api/v1/auth/sign-up", h.SignUp)
-	mux.HandleFunc("POST /api/v1/auth/sign-in", h.SignIn)
-	mux.HandleFunc("POST /api/v1/auth/signout", h.SignOut)
-	mux.HandleFunc("GET /api/v1/auth/me", h.Me)
+	mux.HandleFunc("POST /api/v1/auth/sign-up", authHandler.SignUp)
+	mux.HandleFunc("POST /api/v1/auth/sign-in", authHandler.SignIn)
+	mux.HandleFunc("POST /api/v1/auth/signout", authHandler.SignOut)
+	mux.HandleFunc("GET /api/v1/auth/me", authHandler.Me)
+
+	// Topic management
+	mux.HandleFunc("GET /api/v1/admin/topics", authHandler.RequireSuperAdmin(adminHandler.ListTopics))
+	mux.HandleFunc("GET /api/v1/admin/topics/{id}", authHandler.RequireSuperAdmin(adminHandler.GetTopic))
+	mux.HandleFunc("POST /api/v1/admin/topics", authHandler.RequireSuperAdmin(adminHandler.CreateTopic))
+	mux.HandleFunc("PATCH /api/v1/admin/topics/{id}", authHandler.RequireSuperAdmin(adminHandler.UpdateTopic))
+	mux.HandleFunc("DELETE /api/v1/admin/topics/{id}", authHandler.RequireSuperAdmin(adminHandler.DeleteTopic))
 
 	return mux
 }
