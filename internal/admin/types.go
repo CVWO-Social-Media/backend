@@ -25,6 +25,11 @@ type topicInput struct {
 	Description *string
 }
 
+type topicAdminUser struct {
+	ID int64 `json:"id"`
+	Username string `json:"username"`
+}
+
 func scanTopic(row pgx.Row) (Topic, error) {
 	var topic Topic
 

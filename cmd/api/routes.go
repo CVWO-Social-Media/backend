@@ -34,6 +34,15 @@ func routes(db *pgxpool.Pool, secureCookies bool) http.Handler {
 	mux.HandleFunc("PATCH /api/v1/admin/topics/{id}", authHandler.RequireSuperAdmin(adminHandler.UpdateTopic))
 	mux.HandleFunc("DELETE /api/v1/admin/topics/{id}", authHandler.RequireSuperAdmin(adminHandler.DeleteTopic))
 
+	// Topic admin management
+	mux.HandleFunc("GET /api/v1/admin/topics/{id}/admins", authHandler.RequireSuperAdmin(adminHandler.ListTopicAdmins))
+
+	mux.HandleFunc("GET /api/v1/admin/topics/{id}/admin-candidates", authHandler.RequireSuperAdmin(adminHandler.SearchTopicAdminCandidates))
+
+	mux.HandleFunc("PUT /api/v1/admin/topics/{id}/admins/{userID}",	authHandler.RequireSuperAdmin(adminHandler.AssignTopicAdmin))
+
+	mux.HandleFunc("DELETE /api/v1/admin/topics/{id}/admins/{userID}", authHandler.RequireSuperAdmin(adminHandler.RemoveTopicAdmin))
+
 	return mux
 }
 
