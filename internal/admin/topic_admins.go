@@ -94,7 +94,7 @@ func (h *Handler) SearchTopicAdminCandidates(w http.ResponseWriter, r *http.Requ
 	WHERE strpos(lower(u.username), lower($2::text)) > 0
 		AND NOT EXISTS (
 			SELECT 1
-			FROM topics_admins a
+			FROM topic_admins a
 			WHERE a.topic_id = $1
 			AND a.user_id = u.id
 		)
