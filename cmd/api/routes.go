@@ -10,6 +10,7 @@ import (
 
 	"cvwo-backend/internal/auth"
 	"cvwo-backend/internal/admin"
+	"cvwo-backend/internal/forum"
 )
 
 func routes(db *pgxpool.Pool, secureCookies bool) http.Handler {
@@ -17,6 +18,7 @@ func routes(db *pgxpool.Pool, secureCookies bool) http.Handler {
 
 	authHandler := auth.New(db, secureCookies)
 	adminHandler := admin.New(db)
+	forumHandler := forum.New(db)
 
 	// Health
 	mux.HandleFunc("GET /health", healthHandler(db))
